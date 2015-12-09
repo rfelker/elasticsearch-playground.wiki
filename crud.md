@@ -30,7 +30,13 @@ PUT /comicbook/
 ```
 From now we will use Sense for playing around with Elasticsearch.
 
-Check the state of the new index with `GET /comicbook/_settings` and Elasticsearch should answer with something like
+Check the state of the new index with...
+
+```json
+GET /comicbook/_settings
+``` 
+
+...and Elasticsearch should answer with something like:
 
 ```json
 {
@@ -62,7 +68,7 @@ POST /comicbook/superhero/999
 }
 
 ```
-... then Elasticsearch will response with:
+...then Elasticsearch will response with:
 
 ```json
 {
@@ -81,7 +87,13 @@ POST /comicbook/superhero/999
 Now we have indexed our first document. The response tells us that our document was stored under the `_index` *comicbook*, the document `_type` is *superhero* and the document has the `_id` *999*. These three values uniquely identify the document in Elasticsearch. 
 
 #Reading a document
-So if we would like to find our document later, we can request it with ```GET /comicbook/superhero/999``` and Elasticsearch will responds with:
+So if we would like to find our document later, we can request it with...
+
+```json
+GET /comicbook/superhero/999
+``` 
+
+... and Elasticsearch will responds with:
 
 ```json
 {
