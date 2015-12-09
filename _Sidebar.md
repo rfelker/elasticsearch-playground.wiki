@@ -1,3 +1,3 @@
-**Getting Started**
+**A short intro to Elasticsearch**
 * [[Installation]]
 * [[CRUD]]
