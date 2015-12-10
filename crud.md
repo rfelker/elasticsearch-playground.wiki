@@ -93,7 +93,7 @@ So if we would like to find our document later, we can request it with...
 GET /comicbook/superhero/999
 ``` 
 
-... and Elasticsearch will responds with:
+... and Elasticsearch will responses with:
 
 ```json
 {
@@ -108,6 +108,72 @@ GET /comicbook/superhero/999
    }
 }
 ```
+
+the `_source` field contains the original JSON document that we indexed (saved) earlier in Elasticsearch.
+
+If you are only interested in a part of a document you can do a request like
+
+```json
+GET /comicbook/superhero/999?_source=name
+```
+
+and the response looks like:
+
+```json
+{
+   "_index": "comicbook",
+   "_type": "superhero",
+   "_id": "999",
+   "_version": 1,
+   "found": true,
+   "_source": {
+      "name": "James P. Sullivan"
+   }
+}
+```
+
+You can also request muliple fields in a comma-seperated list of field names:
+
+```json
+GET /comicbook/superhero/999?_source=name,summary
+```
+
+or request only the entire document without any metadata:
+
+```json
+GET /comicbook/superhero/999?_source
+```
+
+If you are only interested in whether a document exists or not you can use the `HEAD` method instead of the `GET`method:
+
+```json
+HEAD /comicbook/superhero/999
+```
+
+At the time of writing this method doesn't work in Sense. So here the corresponding request with cURL:
+
+```bash
+curl -i -XHEAD http://localhost:9200/comicbook/superhero/999
+```
+
+The response looks like
+
+```
+HTTP/1.1 200 OK
+Content-Type: text/plain; charset=UTF-8
+Content-Length: 0
+```
+
+or maybe
+
+```
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=UTF-8
+Content-Length: 0
+```
+
+#Updating a document
+
 
 
 
