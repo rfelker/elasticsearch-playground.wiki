@@ -83,6 +83,8 @@ GET /comicbook/superhero/_search?size=10&from=20
 
 The parameter `size` is the (max.) number of possible results in a request and the parameter `from` the starting point (the number of skipped results). The equivalent in SQL to the last request is `SELECT * FROM table LIMIT 10 OFFSET 20`.
 
+> A little warning about pagination: The deeper we dive into the pages the more expensive are the requests. See [Deep Paging in Distributed Systems](https://www.elastic.co/guide/en/elasticsearch/guide/current/pagination.html)
+
 ##Query DSL
 The last search examples are all very simple and restricted in their functionality. To define more complex queries Elasticsearch provides a query DSL. The same search like `GET _search` looks in query DSL like this:
 
@@ -133,6 +135,9 @@ GET /comicbook/superhero/_search
    }
 }
 ```
+
+##Filter DSL
+While you can do a fuzzy full text search with the query DSL (and really much more, we will see this later) you can do more precise filtering with the filter DSL.
 
 
  
