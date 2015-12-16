@@ -137,7 +137,7 @@ GET /comicbook/superhero/_search
 ```
 
 ##Filter DSL
-While you can do a fuzzy full text search with the query DSL (and really much more, we will see this later) you can do more precise filtering with the filter DSL. See the following examples:
+While you can do a fuzzy full text search with the query DSL (and really much more, we will see this later) you can do more precise filtering with the filter DSL. See the following examples based on the *person* `_index` and document `_type` *data*:  
 
 ```json
 GET /person/data/_search
@@ -150,7 +150,35 @@ GET /person/data/_search
 }
 ```
 
-This filter finds all women: The field `gender` must have an exact value of *female*.
+This filter finds all women: The field `gender` must have an exact value of *female*. One of the results looks like the following example and show you the document structure:
+
+```json
+{
+   "_index": "person",
+   "_type": "data",
+   "_id": "19",
+   "_score": 1,
+   "_source": {
+      "birthday": "1948-06-04",
+      "firstname": "Ladonna",
+      "address": {
+         "city": "Brule",
+         "street": "15 Dahill Road",
+         "latitude": -60.185741,
+         "state": "Wisconsin",
+         "longitude": -12.188924
+      },
+      "gender": "female",
+      "phone": "+1 (816) 428-3029",
+      "surname": "Whitney",
+      "company": "Exoblue",
+      "comment": "Ladonna is 67 years old and lives in Wisconsin, has 2 children and a great hobby called baseball",
+      "email": "ladonnawhitney@exoblue.com",
+      "hobby": "baseball"
+   }
+}
+```
+
 
 ```json
 GET /person/data/_search
@@ -208,6 +236,24 @@ GET /person/data/_search
 
 Because it is much seldom to use a query in a filter (and because I found no example within my test data :-) ) I will not show you an example. See the [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/guide/current/_combining_queries_with_filters.html) for further details.
 
+##The _all field
+Every document has a special `_all` field which contains the string representation of every field of a document concatenated together and separated by a space. It's not possible to retrieve this field in a response but it can be searched. 
+
+```json
+GET /person/data/_search
+{
+    "query": {
+        "match": {
+           "_all": "84 female"
+        }
+    }
+}
+```
+
+Looks like that the result contains only 84 years old women but it doesn't. Remember that every field is involved in the `_all` field also fields like the phone number or the street where a 84 can also occur.
+
+By default, the `_all` field is enabled for every document. Because it requires more CPU and disk space it can be disabled on a field basis or at all. 
+
 ##Validating queries
 It's possible to check if a query is valid and get an explanation in a case of an invalid query:
 
@@ -242,7 +288,27 @@ The response is:
 }
 ```
 
-The field `latitude` is of type number and it's not possible to convert the string *zero* to a number.
+The field `latitude` is of type double and it's not possible to convert the string *zero* to a double.
+
+If you add the additional parameter `&format=yaml` to the query the output will be generated in YAML format which is sometimes a little bit more readable than JSON:
+
+```yaml
+---
+valid: false
+_shards:
+  total: 1
+  successful: 1
+  failed: 0
+explanations:
+- index: "person"
+  valid: false
+  error: "[person] QueryParsingException[Failed to parse]; nested: NumberFormatException[For\
+    \ input string: \"zero\"];; java.lang.NumberFormatException: For input string:\
+    \ \"zero\""
+
+```
+
+
 
 
 
