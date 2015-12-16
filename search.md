@@ -137,7 +137,114 @@ GET /comicbook/superhero/_search
 ```
 
 ##Filter DSL
-While you can do a fuzzy full text search with the query DSL (and really much more, we will see this later) you can do more precise filtering with the filter DSL.
+While you can do a fuzzy full text search with the query DSL (and really much more, we will see this later) you can do more precise filtering with the filter DSL. See the following examples:
+
+```json
+GET /person/data/_search
+{
+    "filter": {
+        "term": {
+           "gender": "female"
+        }
+    }
+}
+```
+
+This filter finds all women: The field `gender` must have an exact value of *female*.
+
+```json
+GET /person/data/_search
+{
+   "filter": {
+      "range": {
+         "birthday": {
+             "gte" : "1970-01-01",
+             "lte" : "1970-01-31"
+         }
+      }
+   }
+}
+```
+
+Find all persons which were born in January of 1970: The `birthday` field must be in a `range` between the 1st and the 31st of January 1970.
+
+```json
+GET /person/data/_search
+{
+   "filter": {
+      "bool": {
+         "must": [
+            {"term": {"gender": "male"}},
+            {"range": {"address.longitude": {"gte": "20", "lte": "40"}}}
+         ],
+         "should": [
+            {"range": {"birthday": {"gte": "1970-01-01", "lte": "1970-01-31"}}},
+            {"range": {"birthday": {"gte": "1970-12-01", "lte": "1970-12-31"}}}
+         ]
+      }
+   }
+}
+```
+
+All men who lives in a longitude between 20 and 40 and were born in January or December of 1970. `must` is like AND, `should` means OR and `must_not`means NOT.
+
+
+##Combining Queries and Filters
+Sometimes you need a combination of both: Using a filter in a query or vice versa.
+
+The following shows an example of a filter in a query. The result is all women who lives in an avenue.
+
+```json
+GET /person/data/_search
+{
+    "query": {
+        "filtered": {
+           "query": {"match": { "address.street": "Avenue"}},
+           "filter": {"term": {"gender": "female"}}
+        }        
+    }
+}
+```
+
+Because it is much seldom to use a query in a filter (and because I found no example within my test data :-) ) I will not show you an example. See the [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/guide/current/_combining_queries_with_filters.html) for further details.
+
+##Validating queries
+It's possible to check if a query is valid and get an explanation in a case of an invalid query:
+
+```json
+GET /person/data/_validate/query?explain
+{
+   "query": {
+      "match": {
+         "address.latitude": "zero"
+      }
+   }
+}
+```
+
+The response is:
+
+```json
+{
+   "valid": false,
+   "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+   },
+   "explanations": [
+      {
+         "index": "person",
+         "valid": false,
+         "error": "[person] QueryParsingException[Failed to parse]; nested: NumberFormatException[For input string: \"zero\"];; java.lang.NumberFormatException: For input string: \"zero\""
+      }
+   ]
+}
+```
+
+The field `latitude` is of type number and it's not possible to convert the string *zero* to a number.
+
+
 
 
  
